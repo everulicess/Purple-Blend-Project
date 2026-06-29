@@ -51,6 +51,10 @@ public class CommunicationManager : MonoBehaviour
     }
     private void InitializeDictionaries()
     {
+        audioDictionary.Clear();
+        visualsDictionary.Clear();
+        IconsDictionary.Clear();
+
         //Sounds
         audioDictionary.Add(Pings.Attack, communicationLibrary.Attack_Ping.Sound);
         audioDictionary.Add(Pings.Loot, communicationLibrary.Loot_Ping.Sound);

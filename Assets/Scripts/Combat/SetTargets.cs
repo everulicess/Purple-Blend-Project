@@ -19,18 +19,16 @@ public class SetTargets : MonoBehaviour
         //Gets the Health script
         other.TryGetComponent(out Health health);
         // Adds object to potential list of targets.
-        if (health != null)
+        if (health != null && !targets.Contains(health))
         {
-            if (!targets.Contains(health))
-            {
-                targets.Add(health);
-            }
+            targets.Add(health);
+            m_CombatController.UpdateTargetList(targets);
         }
-        m_CombatController.UpdateTargetList(targets);
     }
     public void ClearTargets()
     {
         if (m_CombatController == null) return;
         targets.Clear();
+        m_CombatController.UpdateTargetList(targets); // push the now-empty list up
     }
 }

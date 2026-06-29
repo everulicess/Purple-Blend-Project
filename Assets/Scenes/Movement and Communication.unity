@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.18028352, g: 0.22571376, b: 0.30692244, a: 1}
+  m_IndirectSpecularColor: {r: 0.18028378, g: 0.22571412, b: 0.30692285, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -3380,9 +3380,13 @@ PrefabInstance:
       value: 141563007
       objectReference: {fileID: 0}
     - target: {fileID: 4902316943231103159, guid: 5502be38764112c4fa76fb156593e3c8, type: 3}
+      propertyPath: mapManager
+      value: 
+      objectReference: {fileID: 1193862570}
+    - target: {fileID: 4902316943231103159, guid: 5502be38764112c4fa76fb156593e3c8, type: 3}
       propertyPath: TMP_GlobalGold
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 356192961}
     - target: {fileID: 6889594464383576257, guid: 5502be38764112c4fa76fb156593e3c8, type: 3}
       propertyPath: SortKey
       value: 1224334620
@@ -6987,6 +6991,7 @@ MonoBehaviour:
     SoundToPlay: {fileID: 8300000, guid: 82b22eadc0d23664f8b13cb9fe33bf73, type: 3}
   - Name: 32
     SoundToPlay: {fileID: 8300000, guid: 927ed05c27e8e0d4fa391b2dd6ae3ba9, type: 3}
+  poolSize: 15
 --- !u!82 &963096549
 AudioSource:
   m_ObjectHideFlags: 0
@@ -8565,6 +8570,7 @@ MonoBehaviour:
   - {fileID: 4620815820868623339, guid: 36677bd8989a51f42baf845806f59ef2, type: 3}
   navMeshSurface: {fileID: 20829246}
   mainCam: {fileID: 1986834342}
+  deposit: {fileID: 1462297201}
   maxEndCountdownTime: 5
   _totalGold: 0
   canGameEnd: 0
@@ -9910,6 +9916,17 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: x
+--- !u!114 &1462297201 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4902316943231103159, guid: 5502be38764112c4fa76fb156593e3c8, type: 3}
+  m_PrefabInstance: {fileID: 5502567390853957992}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 398cfa36a01df7a479cd41c895f8f338, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1465719718
 GameObject:
   m_ObjectHideFlags: 0
@@ -15699,9 +15716,13 @@ PrefabInstance:
       value: 1121520219
       objectReference: {fileID: 0}
     - target: {fileID: 4902316943231103159, guid: 5502be38764112c4fa76fb156593e3c8, type: 3}
+      propertyPath: mapManager
+      value: 
+      objectReference: {fileID: 1193862570}
+    - target: {fileID: 4902316943231103159, guid: 5502be38764112c4fa76fb156593e3c8, type: 3}
       propertyPath: TMP_GlobalGold
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 356192961}
     - target: {fileID: 6889594464383576257, guid: 5502be38764112c4fa76fb156593e3c8, type: 3}
       propertyPath: SortKey
       value: 1224334620

@@ -24,7 +24,7 @@ public class Health : NetworkBehaviour, IDamageable
     [Networked]float currentReviveTime { get; set; }
     [SerializeField] float maxHealthPoints = 100;
 
-    bool isInitailized;
+    bool isInitialized;
     bool isPlayer;
 
     [SerializeField] GameObject model;
@@ -42,11 +42,13 @@ public class Health : NetworkBehaviour, IDamageable
     [SerializeField] private CharacterEffectsScrObj effects;
     public override void Spawned()
     {
+        if (isPlayer)
+            _respawnText = DeadUI.GetComponentInChildren<TextMeshProUGUI>();
         _changes = GetChangeDetector(ChangeDetector.Source.SimulationState);
         HealthPoints = maxHealthPoints;
         isDead = false;
         isPlayer = this.TryGetComponent(out Player _player);
-        isInitailized = true;
+        isInitialized = true;
 
         HealthUIHandle();
         UpdateHealthBar();
@@ -58,9 +60,22 @@ public class Health : NetworkBehaviour, IDamageable
             image.fillAmount = (float)(HealthPoints) / (float)(maxHealthPoints);
         }
     }
+    private bool _cachedIsDead;
+    private bool _cachedHasAuthority;
+
     private void Update()
     {
-        HealthUIHandle();
+        HealthInGameUI.transform.rotation = Quaternion.Euler(30, 45, 0);
+
+        bool currentIsDead = isDead;
+        bool currentAuthority = HasInputAuthority;
+
+        if (currentIsDead != _cachedIsDead || currentAuthority != _cachedHasAuthority)
+        {
+            _cachedIsDead = currentIsDead;
+            _cachedHasAuthority = currentAuthority;
+            HealthUIHandle();
+        }
     }
 
     private void HealthUIHandle()
@@ -83,16 +98,20 @@ public class Health : NetworkBehaviour, IDamageable
         {
             HealthInGameUI.SetActive(true);
         }
-        HealthInGameUI.transform.rotation = Quaternion.Euler(30, 45, 0);
     }
-
+    private TextMeshProUGUI _respawnText;
+    private int _lastDisplayedTime = -1;
     public override void FixedUpdateNetwork()
     {
-        if (!isPlayer)
-            return;
+        if (!isPlayer) return;
         if (currentReviveTime >= 0)
         {
-            DeadUI.GetComponentInChildren<TextMeshProUGUI>().text = $"Respawn in: \n {currentReviveTime.ToString("0")}";
+            int roundedTime = Mathf.CeilToInt(currentReviveTime);
+            if (roundedTime != _lastDisplayedTime)
+            {
+                _lastDisplayedTime = roundedTime;
+                _respawnText.text = $"Respawn in:\n{roundedTime}";
+            }
             currentReviveTime -= Runner.DeltaTime;
             if (currentReviveTime < 0)
                 isDead = false;
@@ -176,7 +195,7 @@ public class Health : NetworkBehaviour, IDamageable
     }
     public void OnHPReduced()
     {
-        if (!isInitailized) 
+        if (!isInitialized) 
             return;
         audioSource.PlayOneShot(effects.Damaged_Sound);
 

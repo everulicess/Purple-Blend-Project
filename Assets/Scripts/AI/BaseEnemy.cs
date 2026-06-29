@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 using Fusion;
@@ -25,6 +23,8 @@ public class BaseEnemy : NetworkBehaviour
     [SerializeField] private CharacterEffectsScrObj effects;
     private AudioSource _audioSource;
 
+    private bool _wasAttacking;
+    private bool _wasMoving;
     private AudioSource audioSource
     {
         get
@@ -49,12 +49,15 @@ public class BaseEnemy : NetworkBehaviour
     {
         if (attackTimer > 0f && !canAttack)
         {
-            attackTimer -= Time.deltaTime;
+            attackTimer -= Runner.DeltaTime;
         } else if (attackTimer <= 0f && !canAttack)
         {
             attackTimer = 0f;
             canAttack = true;
         }
+        bool attacking = false;
+        bool moving = false;
+
         if (target)
         {
             agent.destination = target.gameObject.transform.position;
@@ -62,20 +65,26 @@ public class BaseEnemy : NetworkBehaviour
             {
                 attackTimer = attackMaxTime;
                 canAttack = false;
-                anim.SetBool("Attacking", true);
+                attacking = true;
             }
             else
             {
                 Vector3 targetLookAt = new Vector3(target.gameObject.transform.position.x, this.transform.position.y, target.gameObject.transform.position.z);
                 transform.LookAt(targetLookAt);
-                anim.SetBool("Attacking", false);
-                anim.SetBool("Moving", true);
+                moving = true;
             }
         }
-        else
+
+        // Only call SetBool when the value actually changes
+        if (attacking != _wasAttacking)
         {
-            anim.SetBool("Moving", false);
-            anim.SetBool("Attacking", false);
+            anim.SetBool("Attacking", attacking);
+            _wasAttacking = attacking;
+        }
+        if (moving != _wasMoving)
+        {
+            anim.SetBool("Moving", moving);
+            _wasMoving = moving;
         }
     }
 

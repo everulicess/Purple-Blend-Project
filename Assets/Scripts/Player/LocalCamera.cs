@@ -18,7 +18,13 @@ public class LocalCamera : MonoBehaviour
     [Header("Rotation")]
     [SerializeField] private float camXRotationt = 30f;
     [SerializeField] private float camYRotation = 45f;
-    
+
+    // FIX - cache in Awake
+    private Camera _cam;
+    private void Awake()
+    {
+        _cam = GetComponentInChildren<Camera>();
+    }
     private void LateUpdate()
     {
         if (target == null) 
@@ -33,7 +39,7 @@ public class LocalCamera : MonoBehaviour
 
         transform.position = Vector3.Lerp(transform.position, pos, smoothSpeed * Time.deltaTime);
         transform.rotation = Quaternion.Euler(camXRotationt, camYRotation, 0f);
-        this.gameObject.GetComponentInChildren<Camera>().orthographicSize = distance;
+        _cam.orthographicSize = distance;
 
     }
     public void SetTarget(Transform newTarget)

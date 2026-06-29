@@ -12,43 +12,63 @@ public class RadialMenu : MonoBehaviour
     float Radius = 80f;
 
     [SerializeField] Player m_Player;
+    private bool _isInitialized = false;
     private void Awake()
     {
         Entries = new();
+        foreach (Pings ping in Enum.GetValues(typeof(Pings)))
+        {
+            if (ping == Pings.None) continue;
+
+            GameObject entry = Instantiate(EntryPrefab, transform);
+            RadialMenuEntry rme = entry.GetComponent<RadialMenuEntry>();
+            CommunicationManager.IconsDictionary.TryGetValue(ping, out Texture icon);
+            rme.SetPing(ping);
+            rme.SetLabel(ping.ToString());
+            rme.SetIcon(icon);
+            rme.SetPlayer(m_Player);
+            entry.SetActive(false);
+            Entries.Add(rme);
+        }
+        Rearrange();
+        _isInitialized = true;
     }
     void AddEntry(Pings pPingId, Player pPlayer)
     {
-        CommunicationManager.IconsDictionary.TryGetValue(pPingId, out Texture icon);
-
-        GameObject entry = Instantiate(EntryPrefab, transform);
-
-        RadialMenuEntry rme = entry.GetComponent<RadialMenuEntry>();
-        rme.SetPing(pPingId);
-        rme.SetLabel(pPingId.ToString());
-        rme.SetIcon(icon);
-        rme.SetPlayer(m_Player);
-
-        Entries.Add(rme);
-    }
-    public void Open()
-    {
-        if (Entries.Count != 0) return;
+        // pre-create all entries on awake, hide them
         foreach (Pings ping in Enum.GetValues(typeof(Pings)))
         {
-            if (ping != Pings.None) 
-                AddEntry(ping, m_Player);
+            if (ping == Pings.None) continue;
+
+            GameObject entry = Instantiate(EntryPrefab, transform);
+            RadialMenuEntry rme = entry.GetComponent<RadialMenuEntry>();
+            CommunicationManager.IconsDictionary.TryGetValue(ping, out Texture icon);
+            rme.SetPing(ping);
+            rme.SetLabel(ping.ToString());
+            rme.SetIcon(icon);
+            rme.SetPlayer(m_Player);
+            entry.SetActive(false);
+            Entries.Add(rme);
         }
+        Rearrange();
+        _isInitialized = true;
+    }
+    Vector3 baseScaleEntries = new Vector3(1, 1, 1);
+    public void Open()
+    {
+        if (!_isInitialized) return;
+        foreach (RadialMenuEntry entry in Entries)
+            entry.gameObject.SetActive(true);
         Rearrange();
     }
     public void Close()
     {
-        if (Entries.Count == 0) return;
-        for (int i = 0; i < Entries.Count; i++)
-        {
-            GameObject entry = Entries[i].gameObject;
-            Destroy(entry);
+        if (!_isInitialized) return;
+        foreach (RadialMenuEntry entry in Entries)
+        { 
+            entry.gameObject.SetActive(false);
+            entry.transform.localScale = baseScaleEntries;
         }
-        Entries.Clear();
     }
     void Rearrange()
     {

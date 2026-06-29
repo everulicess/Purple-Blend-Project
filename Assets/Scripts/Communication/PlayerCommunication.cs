@@ -35,7 +35,7 @@ public class PlayerCommunication : NetworkBehaviour
     }
     private void MenuToggle(NetworkInputData data)
     {
-        if (Input.GetMouseButton(2))
+        if (data.buttons.IsSet(MyButtons.PingsButton))
         {
             radialMenu.Open();
             radialMenu.transform.position = PingMenuPosition;
@@ -46,7 +46,6 @@ public class PlayerCommunication : NetworkBehaviour
             PingMenuPosition = Input.mousePosition;
         }
     }
-
     //called from the menu entries to assign the ping to be placed
     public void SetPingToDisplay(Pings pPing)
     {
@@ -80,12 +79,12 @@ public class PlayerCommunication : NetworkBehaviour
         if (messageSource == Runner.LocalPlayer)
         {
             //playing the sound
-            AudioSource.PlayClipAtPoint(sound, pVector);
+            SoundManager.PlaySoundAtPoint(sound, pVector);
         }
         else
         {
             //playing the sound
-            AudioSource.PlayClipAtPoint(sound, pVector);
+            SoundManager.PlaySoundAtPoint(sound, pVector);
         }
         
         //Spawning the ping

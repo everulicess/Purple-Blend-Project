@@ -20,7 +20,6 @@ public class CharacterInputHandler : NetworkBehaviour
     bool PartyButtonPressed = false;
     //testing button
     bool TestingButtonQPressed = false;
-
     private void Awake()
     {
         m_Player = GetComponent<Player>();
@@ -89,7 +88,7 @@ public class CharacterInputHandler : NetworkBehaviour
         //Interact "E"
         networkInputData.buttons.Set(MyButtons.InteractButton, InteractButtonPressed);
         
-        //PingButton pressing V
+        //PingButton pressing middle mouse button
         networkInputData.buttons.Set(MyButtons.PingsButton, PingButtonPressed);
 
         //Ping Button released
@@ -138,14 +137,12 @@ public class CharacterInputHandler : NetworkBehaviour
         hits = Physics.RaycastAll(ray.origin, ray.direction, 100000.0F);
         foreach (RaycastHit hit in hits)
         {
-            if (hit.collider.gameObject.layer != 8) 
-                return;
-            if (mouseWorldPosition == new Vector3(hit.point.x, hit.point.y, hit.point.z))
-                return;
+            
+            if (hit.collider.gameObject.layer != 8)
+                continue; // ? skip this hit, keep looking
 
             mouseWorldPosition = new(hit.point.x, hit.point.y, hit.point.z);
-            
-            //Debug.LogError($"Raycasting, the ray hit {hit.collider.gameObject.name}");
+            break; // found the floor, stop
         }
     }
 }

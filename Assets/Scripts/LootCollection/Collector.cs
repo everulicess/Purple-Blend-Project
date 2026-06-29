@@ -56,35 +56,41 @@ public class Collector : NetworkBehaviour
         relicSpotsInGame = relicInGameUI.GetComponentsInChildren<Image>();
         RelicsUIUpdate();
         OnCarriedPocketChange();
+        _isInitialized = true;
+        UpdateUIVisibility();
         if (Player.Local)
         {
             CarriedPocketLoot = 0;
         }
     }
+    private readonly Quaternion _uiRotation = Quaternion.Euler(30, 45, 0);
+    private bool _cachedHasAuthority;
+    private bool _isInitialized;
     private void Update()
     {
-        if (Player.Local)
+       
+        if (!_isInitialized) return;
+
+        bool currentAuthority = HasInputAuthority;
+        if (currentAuthority != _cachedHasAuthority)
         {
-            //Coin bar
-            pocketHUDUI.SetActive(HasInputAuthority);
-            pocketInGameUI.SetActive(!HasInputAuthority);
-
-            //Relic Spots
-            relictHUDUI.SetActive(HasInputAuthority);
-            relicInGameUI.SetActive(!HasInputAuthority);
-
-        }
-        else
-        {
-            pocketHUDUI.SetActive(false);
-            pocketInGameUI.SetActive(true);
-
-            relictHUDUI.SetActive(false);
-            relicInGameUI.SetActive(true);
+            _cachedHasAuthority = currentAuthority;
+            UpdateUIVisibility();
         }
 
-        pocketInGameUI.transform.rotation = Quaternion.Euler(30, 45, 0);
-        relicInGameUI.transform.rotation = Quaternion.Euler(30, 45, 0);
+        // rotation still needs to be applied every frame
+        // since these are world-space UI elements that need to face the camera
+        pocketInGameUI.transform.rotation = _uiRotation;
+        relicInGameUI.transform.rotation = _uiRotation;
+        InteractUI.transform.rotation = _uiRotation;
+    }
+    private void UpdateUIVisibility()
+    {
+        bool local = Player.Local != null;
+        pocketHUDUI.SetActive(local && HasInputAuthority);
+        pocketInGameUI.SetActive(!local || !HasInputAuthority);
+        relictHUDUI.SetActive(local && HasInputAuthority);
+        relicInGameUI.SetActive(!local || !HasInputAuthority);
     }
     public bool GetCarryingBool()
     {
@@ -271,15 +277,5 @@ public class Collector : NetworkBehaviour
                 image.color = Color.white;
             }
         }
-    }
-
-    private void Pickup()
-    {
-        GameObject _cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        _cube.AddComponent<NetworkObject>();
-        
-        Runner.Spawn(_cube, this.gameObject.transform.position + (Vector3.forward * 3f), Quaternion.identity);
-        if (treasure == null) return;
-        treasure.transform.SetPositionAndRotation(carryPoint.position, carryPoint.rotation);
     }
 }

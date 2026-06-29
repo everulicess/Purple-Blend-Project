@@ -12,6 +12,9 @@ public class CombatController : NetworkBehaviour
     public bool ranged;
     public bool special;
 
+    [Networked] private float _disableAttackTimer { get; set; }
+    private bool _waitingToDisable = false;
+
     public float comboMaxTime;
     public List<AttackTypesScrObj> attackTypes = new();
     public AttackTypesScrObj specialType;
@@ -73,7 +76,7 @@ public class CombatController : NetworkBehaviour
         {
             if (comboCounter > 0 && comboTimeRemaining > 0)
             {
-                comboTimeRemaining -= Time.deltaTime;
+                comboTimeRemaining -= Runner.DeltaTime;
             }
             else
             {
@@ -82,6 +85,15 @@ public class CombatController : NetworkBehaviour
                 animator.SetInteger("Combo", comboCounter);
                 comboTimeRemaining = comboMaxTime;
                 comboTimerIsRunning = false;
+            }
+        }
+        if (_waitingToDisable)
+        {
+            _disableAttackTimer -= Runner.DeltaTime;
+            if (_disableAttackTimer <= 0f)
+            {
+                _waitingToDisable = false;
+                DisableIsAttacking();
             }
         }
     }
@@ -93,7 +105,8 @@ public class CombatController : NetworkBehaviour
             // Switches isAttacking to true so that the player cannot spam attacks and invokes functions with a small delay.
             isAttacking = true;
             TryAttacking();
-            Invoke(nameof(DisableIsAttacking), 0.3f);
+            _disableAttackTimer = 0.3f;
+            _waitingToDisable = true;
         }
     }
 

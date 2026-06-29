@@ -1,7 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-using TMPro;
 using Fusion;
 
 public class PingHandler : NetworkBehaviour
@@ -23,13 +19,10 @@ public class PingHandler : NetworkBehaviour
     }
     public override void FixedUpdateNetwork()
     {
+        destroyingTime -= Runner.DeltaTime; // tick on the simulation
         if (destroyingTime < 0)
         {
             Runner.Despawn(ThisObject);
         }
-    }
-    void Update()
-    {
-        destroyingTime -= Runner.DeltaTime;
     }
 }

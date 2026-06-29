@@ -47,6 +47,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enemy: {fileID: 8073582485224174918, guid: 9e4d41d53fc369a408b802cf54d3f67a, type: 3}
+  isSpawnRoom: 0
 --- !u!114 &1018253751602387195
 MonoBehaviour:
   m_ObjectHideFlags: 0
