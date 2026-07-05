@@ -33,26 +33,6 @@ public class RadialMenu : MonoBehaviour
         Rearrange();
         _isInitialized = true;
     }
-    void AddEntry(Pings pPingId, Player pPlayer)
-    {
-        // pre-create all entries on awake, hide them
-        foreach (Pings ping in Enum.GetValues(typeof(Pings)))
-        {
-            if (ping == Pings.None) continue;
-
-            GameObject entry = Instantiate(EntryPrefab, transform);
-            RadialMenuEntry rme = entry.GetComponent<RadialMenuEntry>();
-            CommunicationManager.IconsDictionary.TryGetValue(ping, out Texture icon);
-            rme.SetPing(ping);
-            rme.SetLabel(ping.ToString());
-            rme.SetIcon(icon);
-            rme.SetPlayer(m_Player);
-            entry.SetActive(false);
-            Entries.Add(rme);
-        }
-        Rearrange();
-        _isInitialized = true;
-    }
     Vector3 baseScaleEntries = new Vector3(1, 1, 1);
     public void Open()
     {

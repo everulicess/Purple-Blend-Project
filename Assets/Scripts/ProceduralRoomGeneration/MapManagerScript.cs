@@ -30,14 +30,30 @@ public class MapManager : NetworkBehaviour
     public bool canGameEnd;
     public bool canStartCountdown;
     private bool gameEnded = false;
-
+    [Networked] private bool _cameraActive { get; set; }
     [Networked] bool areRoomsSpawned { get; set; }
+    private ChangeDetector _changes;
     public override void Spawned()
     {
+        _changes = GetChangeDetector(ChangeDetector.Source.SimulationState);
         if (areRoomsSpawned) return;
         GenerateGrid();
     }
-
+    public override void Render()
+    {
+        foreach (var change in _changes.DetectChanges(this, out var previousBuffer, out var currentBuffer))
+        {
+            switch (change)
+            {
+                case nameof(_cameraActive):
+                    var boolReader = GetPropertyReader<bool>(nameof(_cameraActive));
+                    var (previousBool, currentBool) = boolReader.Read(previousBuffer, currentBuffer);
+                    if (previousBool != currentBool)
+                        mainCam.gameObject.SetActive(currentBool);
+                    break;
+            }
+        }
+    }
     public override void FixedUpdateNetwork()
     {
         if (canStartCountdown) EndGameCountdown();
@@ -182,59 +198,6 @@ public class MapManager : NetworkBehaviour
             }
         }
     }
-    //private void PlaceRooms()
-    //{
-    //    for (int i = 0; i < generatedRooms.Count - 1; i++)
-    //    {
-    //        int roomIndex = 0;
-    //        if (i != 0)
-    //        {
-    //            roomIndex = Random.Range(1, net_Rooms.Count);
-    //        }
-    //        NetworkObject net_room = Runner.Spawn(net_Rooms[roomIndex]);
-    //        net_room.transform.position = new Vector3((generatedRooms[i].x * offset) - (generatedRooms[0].x * offset), 0f, (generatedRooms[i].y * offset) - (generatedRooms[0].y * offset));
-    //        int net_roomX = (int)generatedRooms[i].x;
-    //        int net_roomY = (int)generatedRooms[i].y;
-    //        for (int door = 0; door < 4; door++)
-    //        {
-    //            if (matrix[net_roomX][net_roomY][door])
-    //            {
-    //                Runner.Despawn(net_room.transform.GetChild(3).gameObject.transform.GetChild(door).GetComponent<NetworkObject>());
-    //            }
-    //        }
-    //        AddGoldCount(net_room);
-    //        rooms.Add(net_room);
-    //    }
-    //    areRoomsSpawned = true;
-    //    Invoke(nameof(StartEnemySpawning), 1f);
-    //}
-
-    //private void StartEnemySpawning()
-    //{
-    //    Invoke(nameof(NaveMeshBuild), 0.5f);
-    //    for (int i = 0; i < generatedRooms.Count - 1; i++)
-    //    {
-    //        if (rooms[i].transform.GetChild(4).childCount > 0)
-    //        {
-    //            for (int spawner = 0; spawner < rooms[i].transform.GetChild(4).childCount; spawner++)
-    //            {
-    //                if (rooms[i].transform.GetChild(4).childCount != 0)
-    //                {
-    //                    rooms[i].transform.GetChild(4).transform.GetChild(spawner).TryGetComponent(out BaseSpawner baseSpawner);
-    //                    if (baseSpawner != null)
-    //                        baseSpawner.SpawnEnemy();
-    //                }
-    //            }
-    //        }
-    //    }
-    //}
-
-    private void NaveMeshBuild()
-    {
-        navMeshSurface.BuildNavMesh();
-        GameObject.Find("Deposit").GetComponent<Deposit>().UpdateTotalMapGold();
-    }
-
     private void AddGoldCount(NetworkObject curRoom)
     {
         Transform collectables = curRoom.transform.GetChild(COLLECTABLES_INDEX);
@@ -264,36 +227,19 @@ public class MapManager : NetworkBehaviour
         if (endCountdownTime > 0 && !gameEnded)
         {
             endCountdownTime -= Runner.DeltaTime;
-        } else
+        }
+        else
         {
             gameEnded = true;
             endCountdownTime = 0;
-            //Player[] players = FindObjectsOfType<Player>();
             foreach (Player player in _activePlayers)
                 player.ChangeCamera();
-            RPC_ActivateCamera(true);
+            ActivateCamera(true); // ? replaces the RPC chain
         }
     }
-
-    [Rpc(sources: RpcSources.InputAuthority, targets: RpcTargets.StateAuthority, HostMode = RpcHostMode.SourceIsHostPlayer)]
-    public void RPC_ActivateCamera(bool activateCanvas, RpcInfo info = default)
+    public void ActivateCamera(bool activate)
     {
-        Debug.Log("pass1");
-        RPC_ActivateCamera2( activateCanvas, info.Source);
-    }
-
-    [Rpc(sources: RpcSources.StateAuthority, targets: RpcTargets.InputAuthority, HostMode = RpcHostMode.SourceIsServer)]
-    public void RPC_ActivateCamera2( bool activateCanvas, PlayerRef messageSource)
-    {
-        Debug.Log("pass2");
-        if (messageSource == Runner.LocalPlayer)
-        {
-            Debug.Log("pass3");
-            mainCam.gameObject.SetActive(activateCanvas);
-        } else
-        {
-            mainCam.gameObject.SetActive(activateCanvas);
-        }
+        _cameraActive = activate;
     }
 
     public void QuitGame()

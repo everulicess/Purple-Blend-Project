@@ -96,7 +96,7 @@ public class Collector : NetworkBehaviour
     {
         return carryingTreasure;
     }
-    private static Collider[] _colliders = new Collider[20];
+    private Collider[] _colliders = new Collider[20];
     [SerializeField] LayerMask LayerMask;
     public override void FixedUpdateNetwork()
     {
@@ -121,7 +121,6 @@ public class Collector : NetworkBehaviour
     }
     public override void Render()
     {
-        InteractUI.transform.rotation = Quaternion.Euler(30f, 45f, 0);
 
         foreach (var change in _changes.DetectChanges(this, out var previousBuffer,out var currentBuffer))
         {

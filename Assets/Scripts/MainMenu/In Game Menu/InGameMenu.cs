@@ -25,6 +25,7 @@ public class InGameMenu : MonoBehaviour
     {
         MenuPanel.SetActive(false);
         buttons = MenuPanel.GetComponentsInChildren<Button>();
+        Runner = FindObjectOfType<NetworkRunner>(); // ? find it once at startup
 
     }
 
@@ -60,7 +61,12 @@ public class InGameMenu : MonoBehaviour
     }
     public void OnQuitGameSession()
     {
-        Runner = FindObjectOfType<NetworkRunner>();
+        if (Runner == null)
+        {
+            Debug.LogWarning("NetworkRunner not found, loading menu directly.");
+            SceneManager.LoadScene(MenuScene);
+            return;
+        }
         Runner.Shutdown();
         SceneManager.LoadScene(MenuScene);
     }

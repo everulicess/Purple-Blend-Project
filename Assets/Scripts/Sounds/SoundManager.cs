@@ -10,24 +10,22 @@ public class SoundManager : MonoBehaviour
 
     static readonly Dictionary<SoundName, AudioClip> SoundDictionary = new();
     [SerializeField] private int poolSize = 15;
-    static NetworkRunner _Runner;
+    private NetworkRunner _Runner;
     public static SoundManager instance;
     AudioSource audioSource;
-    private static Queue<AudioSource> _audioPool = new();
-    private static List<AudioSource> _activeSources = new();
+    private Queue<AudioSource> _audioPool = new();
+    private List<AudioSource> _activeSources = new();
     private void Start()
     {
-        audioSource= GetComponent<AudioSource>();
+        audioSource = GetComponent<AudioSource>();
         SoundDictionary.Clear();
         foreach (Sound s in sounds)
-        {
             SoundDictionary.Add(s.Name, s.SoundToPlay);
-        }
+
         instance = this;
-        if (_Runner == null)
-        {
-            _Runner = FindObjectOfType<NetworkRunner>();
-        }
+
+        _Runner = FindObjectOfType<NetworkRunner>();
+
         InitializePool();
     }
     private void InitializePool()
@@ -56,7 +54,7 @@ public class SoundManager : MonoBehaviour
             if (!_activeSources[i].isPlaying)
             {
                 AudioSource source = _activeSources[i];
-    _activeSources.RemoveAt(i);
+                _activeSources.RemoveAt(i);
                 source.gameObject.SetActive(false);
                 _audioPool.Enqueue(source);
             }
@@ -69,13 +67,12 @@ public class SoundManager : MonoBehaviour
 
         AudioSource source;
 
-        if (_audioPool.Count > 0)
+        if (instance._audioPool.Count > 0)
         {
-            source = _audioPool.Dequeue();
+            source = instance._audioPool.Dequeue();
         }
         else
         {
-            // pool is exhausted — expand it
             Debug.LogWarning("Audio pool exhausted, expanding.");
             source = instance.CreatePooledSource();
         }
@@ -84,8 +81,7 @@ public class SoundManager : MonoBehaviour
         source.clip = clip;
         source.gameObject.SetActive(true);
         source.Play();
-
-        _activeSources.Add(source);
+        instance._activeSources.Add(source);
     }
 
     [Rpc(sources: RpcSources.All, targets: RpcTargets.StateAuthority, Channel = RpcChannel.Unreliable)]
@@ -96,19 +92,7 @@ public class SoundManager : MonoBehaviour
     [Rpc(sources: RpcSources.StateAuthority, targets: RpcTargets.All, Channel = RpcChannel.Unreliable)]
     public static void RPC_ServerToClient_PlaySound(SoundName pName, Vector3 pPosition, PlayerRef messageSource)
     {
-        //Debug.LogError($"sound name {pName}, at position {pPosition}");
-
-        //if (SoundDictionary.TryGetValue(pName, out AudioClip sound))
-        //{
-        //    if (messageSource == _Runner.LocalPlayer)
-        //    {
-        //        AudioSource.PlayClipAtPoint(sound, pPosition);
-        //    }
-        //    else
-        //    {
-        //        AudioSource.PlayClipAtPoint(sound, pPosition);
-        //    }
-        //}
+        
         if (SoundDictionary.TryGetValue(pName, out AudioClip sound))
             PlaySoundAtPoint(sound, pPosition);
 

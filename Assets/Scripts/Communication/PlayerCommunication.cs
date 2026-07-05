@@ -72,24 +72,13 @@ public class PlayerCommunication : NetworkBehaviour
     {
         //gets the ping's audio
         CommunicationManager.audioDictionary.TryGetValue(pPingID, out AudioClip sound);
+        SoundManager.PlaySoundAtPoint(sound, pVector); // runs on all clients — correct
 
-        //gets the ping's visual
-        CommunicationManager.visualsDictionary.TryGetValue(pPingID, out NetworkObject visual);
-
-        if (messageSource == Runner.LocalPlayer)
-        {
-            //playing the sound
-            SoundManager.PlaySoundAtPoint(sound, pVector);
-        }
-        else
-        {
-            //playing the sound
-            SoundManager.PlaySoundAtPoint(sound, pVector);
-        }
-        
         //Spawning the ping
-        Runner.Spawn(visual, pVector, Quaternion.identity);
-
-        
+        if (Runner.IsServer)
+        {
+            CommunicationManager.visualsDictionary.TryGetValue(pPingID, out NetworkObject visual);
+            Runner.Spawn(visual, pVector, Quaternion.identity); // only on State Authority
+        }
     }
 }

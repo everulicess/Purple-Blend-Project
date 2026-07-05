@@ -39,7 +39,7 @@ public class Deposit : NetworkBehaviour
 
     private void OnGoldUpdated(float previousValue, float currentValue)
     {
-        if (previousValue <= currentValue)
+        if (currentValue <= previousValue)
             return;
 
         TMP_GlobalGold.text = $"{globalGold}/{goldGoal}";

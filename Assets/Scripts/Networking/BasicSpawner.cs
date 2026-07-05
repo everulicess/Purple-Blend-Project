@@ -46,10 +46,12 @@ public class BasicSpawner : MonoBehaviour, INetworkRunnerCallbacks
             return;
         if (SceneManager.GetActiveScene().name == "MenuScene")
             return;
-        playersJoined++;
-        if (playersJoined > Characters_Prefabs.Count - 1)
-            playersJoined = 0;
-        networkPlayerPrefab = Characters_Prefabs[playersJoined];
+        //playersJoined++;
+        //if (playersJoined > Characters_Prefabs.Count - 1)
+        //    playersJoined = 0;
+        //networkPlayerPrefab = Characters_Prefabs[playersJoined];
+        int characterIndex = player.PlayerId % Characters_Prefabs.Count;
+        networkPlayerPrefab = Characters_Prefabs[characterIndex];
 
         Vector3 playerPos = new Vector3(0, 3.5f, playersJoined + 2f);
 

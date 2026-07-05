@@ -82,8 +82,12 @@ public class Player : NetworkBehaviour, IPlayerLeft
             localCamera = Instantiate(cam);
             localCamera.GetComponent<LocalCamera>().SetTarget(camTarget);
             PlayerCamera = localCamera.GetComponentInChildren<Camera>();
+
             endCanvas = GameObject.FindGameObjectWithTag("EndCanvas");
-            endCanvas.SetActive(false);
+            if (endCanvas == null)
+                Debug.LogError("EndCanvas not found. Make sure it exists in the scene and has the correct tag.");
+            else
+                endCanvas.SetActive(false);
         }
 
         m_InGameMenu = GetComponentInChildren<InGameMenu>();
@@ -112,7 +116,7 @@ public class Player : NetworkBehaviour, IPlayerLeft
 
         if (endGame)
         {
-            endCanvas.SetActive(true);
+            if (endCanvas != null) endCanvas.SetActive(true);
             localCamera.SetActive(false);
             gameObject.SetActive(false);
             stopGoing = true;
